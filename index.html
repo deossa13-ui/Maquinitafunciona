@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maquinita</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #f5f7fa;
+  }
+  .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .text {
+    font-size: 1.5rem;
+    line-height: 1.7;
+    max-width: 650px;
+    min-height: 4em;
+  }
+  .hint {
+    margin-top: 26px;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .fade {
+    animation: fadeIn 1s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container" onclick="nextText()">
+  <div>
+    <div id="text" class="text"></div>
+    <div class="hint">(Toca la pantalla para avanzar)</div>
+  </div>
+</div>
+
+<script>
+const texts = [
+  "Hola maquinita",
+  "¿Qué haces dudando de ti?",
+  "¿Acaso olvidaste todo lo que has pasado para llegar hasta aquí?",
+  "La vida nunca te la ha puesto fácil",
+  "Pero aquí estás, siempre lo logras, por más imposible que parezca",
+  "Si miras años atrás te darás cuenta de lo fuerte y valiente que has sido",
+  "Nada que venga de aquí en adelante se compara con lo que ya pasaste y superaste",
+  "Así que solo confía en ti y en tus habilidades, que te han traído hasta aquí",
+  "Porque recuerda, eres la más maquinita, valiente y fuerte; tú siempre puedes con todo...",
+  "Pero no con todo a la vez...",
+  "Nunca más estarás sola, y la carga se hace más ligera si la compartes...",
+  "Confía en ti siempre, tú puedes mi niña, tú siempre puedes..."
+];
+
+let index = 0;
+const textEl = document.getElementById("text");
+
+// efecto de escritura lenta
+function typeText(text, i = 0) {
+  if (i === 0) textEl.textContent = "";
+  if (i < text.length) {
+    textEl.textContent += text.charAt(i);
+    setTimeout(() => typeText(text, i + 1), 40);
+  }
+}
+
+typeText(texts[index]);
+
+function nextText() {
+  index++;
+  if (index < texts.length) {
+    textEl.classList.remove("fade");
+    void textEl.offsetWidth;
+    textEl.classList.add("fade");
+    typeText(texts[index]);
+  }
+}
+
+// Música suave con Web Audio
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContext();
+let started = false;
+
+function startMusic() {
+  if (started) return;
+  started = true;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.value = 220; // tono suave
+  gain.gain.value = 0.03;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+
+  // variación lenta
+  setInterval(() => {
+    osc.frequency.value = 180 + Math.random() * 80;
+  }, 3000);
+}
+
+document.body.addEventListener("click", startMusic, { once: true });
+</script>
+</body>
+</html>
